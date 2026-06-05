@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JobTrack Input Template</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 24px;
+        color: #111827;
+        background: #ffffff;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        margin: 16px 0 6px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        padding: 10px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 100px;
+      }
+      fieldset {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        margin: 20px 0;
+        padding: 16px;
+      }
+      legend {
+        font-weight: 700;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>JobTrack Input Template</h1>
+
+      <fieldset>
+        <legend>Required Input</legend>
+        <div class="grid">
+          <label>LinkedIn Job URL <input name="job_url" placeholder="https://www.linkedin.com/jobs/view/..."></label>
+          <label>Candidate Facts File <input name="candidate_facts_file" value="inputs/candidate-facts.json"></label>
+          <label>Output Directory <input name="output_dir" value="outputs"></label>
+          <label>Output Name Pattern <input name="output_pattern" value="CV_{company}_{role}"></label>
+        </div>
+        <label>Manual JD Fallback<textarea name="manual_jd" placeholder="Optional. Paste full JD here only if LinkedIn extraction fails."></textarea></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>CV Options</legend>
+        <label>CV Length
+          <select name="cv_length">
+            <option>1 page</option>
+            <option selected>1-2 pages</option>
+            <option>2 pages</option>
+          </select>
+        </label>
+        <label>Formats
+          <select name="formats">
+            <option selected>md, docx, pdf</option>
+            <option>md only</option>
+            <option>md, docx</option>
+          </select>
+        </label>
+        <label>Emphasize<textarea name="emphasize"></textarea></label>
+        <label>De-emphasize<textarea name="deemphasize"></textarea></label>
+        <label>Must Not Mention<textarea name="must_not_mention"></textarea></label>
+      </fieldset>
+    </main>
+  </body>
+</html>

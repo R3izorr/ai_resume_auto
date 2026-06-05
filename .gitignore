@@ -1,0 +1,34 @@
+# -----------------------
+# Python / caches
+# -----------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# -----------------------
+# Virtual environments
+# -----------------------
+.venv/
+.venvs/
+env/
+venv/
+
+# -----------------------
+# Packaging / build output
+# -----------------------
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# -----------------------
+# Secrets / local config
+# -----------------------
+.env
+*.json
+.secrets/
+.jobtrack/
