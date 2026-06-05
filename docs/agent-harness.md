@@ -10,6 +10,15 @@ Subagents own bounded, disjoint tasks. They must not revert unrelated files or e
 
 Every implementation task must update `docs/implementation-notes.md`.
 
+Implementation-notes rule:
+
+- While implementing any task, keep `docs/implementation-notes.md` running and current.
+- Record decisions that were not in the spec.
+- Record things that changed from the plan.
+- Record tradeoffs made to keep progress.
+- Record failed commands, blockers, and verification.
+- Do not leave this as a final cleanup chore only.
+
 ## Agent Roles
 
 ### architect
@@ -131,7 +140,7 @@ Rules:
 - Do not revert or overwrite unrelated changes.
 - You are not alone in the codebase; work around edits by others.
 - Keep changes inside owned files.
-- Update docs/implementation-notes.md with your task entry.
+- Keep docs/implementation-notes.md updated while you work, including decisions not in the spec, plan changes, tradeoffs, blockers, failed commands, and verification.
 - Run verification commands listed in the task file.
 
 Return:
@@ -159,4 +168,3 @@ Use MCP/tools only when helpful:
 - browser/Playwright verification only when a browser workflow exists.
 
 Do not install unrelated plugins just to satisfy the plan.
-

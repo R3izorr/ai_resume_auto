@@ -1,0 +1,89 @@
+{
+  "profile": {
+    "name": "Alex Tan",
+    "location": "Singapore",
+    "email": "alex.tan@example.com",
+    "phone": "+65 0000 0000",
+    "linkedin": "https://www.linkedin.com/in/alextan",
+    "github": "https://github.com/alextan",
+    "portfolio": "https://alextan.dev",
+    "work_authorization": "Singapore Citizen",
+    "target_titles": ["Data Analyst", "Business Intelligence Analyst"]
+  },
+  "summary_facts": [
+    {
+      "id": "summary-1",
+      "text": "Built analytics workflows for finance and operations teams.",
+      "skills": ["SQL", "Python", "Tableau"],
+      "evidence_level": "user_provided"
+    }
+  ],
+  "skills": {
+    "technical": ["Python", "SQL", "Tableau"],
+    "tools": ["dbt", "Airflow", "Git"],
+    "domain": ["FinTech", "Operations Analytics"],
+    "soft": ["Stakeholder Management", "Communication"],
+    "languages": ["English", "Mandarin"]
+  },
+  "experience": [
+    {
+      "company": "Northstar Payments",
+      "title": "Data Analyst",
+      "location": "Singapore",
+      "start": "2022-01",
+      "end": "2025-05",
+      "facts": [
+        {
+          "id": "exp-1-fact-1",
+          "text": "Automated KPI reporting for weekly operations reviews.",
+          "skills": ["Python", "SQL", "Tableau"],
+          "metrics": ["Cut reporting turnaround from 2 days to 2 hours"],
+          "business_context": "Operations reporting for payment workflows",
+          "evidence_level": "user_provided"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Merchant Churn Dashboard",
+      "role": "Lead Analyst",
+      "url": "https://example.com/projects/merchant-churn-dashboard",
+      "facts": [
+        {
+          "id": "proj-1-fact-1",
+          "text": "Built a churn segmentation dashboard for merchant success teams.",
+          "skills": ["SQL", "Tableau"],
+          "metrics": ["Tracked 4 retention cohorts"],
+          "evidence_level": "user_provided"
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "National University of Singapore",
+      "degree": "BSc",
+      "field_of_study": "Statistics",
+      "start": "2017",
+      "end": "2020",
+      "notes": ["Dean's List"]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Tableau Desktop Specialist",
+      "issuer": "Tableau",
+      "issued": "2023-03",
+      "expires": "",
+      "credential_id": "TDS-12345",
+      "url": "https://example.com/certs/tableau"
+    }
+  ],
+  "constraints": {
+    "do_not_claim": ["People management", "AWS certifications"],
+    "preferred_cv_length": "1-2 pages",
+    "preferred_tone": "direct, ATS-friendly, Singapore market",
+    "notes": "Do not mention relocation."
+  }
+}

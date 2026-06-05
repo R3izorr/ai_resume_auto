@@ -1,0 +1,28 @@
+{
+  "source": "linkedin",
+  "url": "https://www.linkedin.com/jobs/view/1234567890/",
+  "country_focus": "Singapore",
+  "candidate_facts_file": "tests/fixtures/candidate-facts.json",
+  "output_dir": "outputs",
+  "output_basename_template": "CV_{company}_{role}",
+  "formats": ["md", "docx", "pdf"],
+  "browser": {
+    "mode": "manual_login_profile",
+    "profile_path": "",
+    "store_credentials": false
+  },
+  "fallback": {
+    "allow_manual_jd_paste": true,
+    "manual_jd_file": "tests/fixtures/target-job.md"
+  },
+  "tailoring": {
+    "cv_length": "1-2 pages",
+    "include_cover_letter": false,
+    "emphasize": ["analytics storytelling"],
+    "deemphasize": [],
+    "must_not_mention": []
+  },
+  "company": "Acme FinTech",
+  "role_title": "Senior Data Analyst",
+  "location": "Singapore"
+}

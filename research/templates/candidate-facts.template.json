@@ -1,0 +1,71 @@
+{
+  "profile": {
+    "name": "",
+    "location": "Singapore",
+    "email": "",
+    "phone": "",
+    "linkedin": "",
+    "github": "",
+    "portfolio": "",
+    "work_authorization": "",
+    "target_titles": []
+  },
+  "summary_facts": [
+    {
+      "id": "summary-1",
+      "text": "",
+      "skills": [],
+      "evidence_level": "user_provided"
+    }
+  ],
+  "skills": {
+    "technical": [],
+    "tools": [],
+    "domain": [],
+    "soft": [],
+    "languages": []
+  },
+  "experience": [
+    {
+      "company": "",
+      "title": "",
+      "location": "",
+      "start": "",
+      "end": "",
+      "facts": [
+        {
+          "id": "exp-1-fact-1",
+          "text": "",
+          "skills": [],
+          "metrics": [],
+          "business_context": "",
+          "evidence_level": "user_provided"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "",
+      "role": "",
+      "url": "",
+      "facts": [
+        {
+          "id": "proj-1-fact-1",
+          "text": "",
+          "skills": [],
+          "metrics": [],
+          "evidence_level": "user_provided"
+        }
+      ]
+    }
+  ],
+  "education": [],
+  "certifications": [],
+  "constraints": {
+    "do_not_claim": [],
+    "preferred_cv_length": "1-2 pages",
+    "preferred_tone": "direct, ATS-friendly, Singapore market",
+    "notes": ""
+  }
+}

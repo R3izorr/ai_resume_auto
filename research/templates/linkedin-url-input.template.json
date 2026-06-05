@@ -1,0 +1,25 @@
+{
+  "source": "linkedin",
+  "url": "",
+  "country_focus": "Singapore",
+  "candidate_facts_file": "inputs/candidate-facts.json",
+  "output_dir": "outputs",
+  "output_basename_template": "CV_{company}_{role}",
+  "formats": ["md", "docx", "pdf"],
+  "browser": {
+    "mode": "manual_login_profile",
+    "profile_path": "",
+    "store_credentials": false
+  },
+  "fallback": {
+    "allow_manual_jd_paste": true,
+    "manual_jd_file": "inputs/target-job.md"
+  },
+  "tailoring": {
+    "cv_length": "1-2 pages",
+    "include_cover_letter": false,
+    "emphasize": [],
+    "deemphasize": [],
+    "must_not_mention": []
+  }
+}

@@ -44,5 +44,16 @@ rtk pytest -q
 
 ## Implementation Notes
 
-Append an entry to `docs/implementation-notes.md`.
+Keep `docs/implementation-notes.md` updated while implementing this task.
 
+Required content:
+
+- decisions made that were not in the spec.
+- changes from the original plan.
+- tradeoffs accepted.
+- blockers.
+- failed commands.
+- passing verification commands.
+- follow-up notes for the next agent.
+
+Do not wait until the end to reconstruct notes.

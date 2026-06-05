@@ -30,5 +30,7 @@ src/*.egg-info/
 # -----------------------
 .env
 *.json
+!research/templates/*.template.json
+!tests/fixtures/*.json
 .secrets/
 .jobtrack/

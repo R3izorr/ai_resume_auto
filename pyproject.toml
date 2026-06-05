@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobtrack"
+version = "0.1.0"
+description = "File-first CLI for planning tailored CV outputs from LinkedIn job inputs."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "click>=8.1.7",
+  "pydantic>=2.12,<3",
+]
+
+[project.scripts]
+jobtrack = "jobtrack.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:pytest_rerunfailures"
