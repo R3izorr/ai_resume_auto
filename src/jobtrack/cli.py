@@ -6,10 +6,12 @@ import click
 from pydantic import ValidationError
 
 from jobtrack.file_naming import planned_output_paths
+from jobtrack.linkedin_extractor import LinkedInExtractionError, extract_linkedin_job
 from jobtrack.loaders import (
     format_validation_error,
     load_candidate_facts,
     load_job_input,
+    load_linkedin_job_input,
 )
 from jobtrack.schemas import LinkedInJobInput, NormalizedJob
 
@@ -59,6 +61,30 @@ def generate(input_path: Path, candidate_path: Path) -> None:
         click.echo(f"{key}={path}")
 
 
+@cli.command()
+@click.option(
+    "--input",
+    "input_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+@click.option(
+    "--html",
+    "html_path",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+def extract(input_path: Path, html_path: Path | None) -> None:
+    """Extract a normalized job from LinkedIn input JSON or manual markdown."""
+    try:
+        normalized_job = _load_extracted_job(input_path, html_path)
+    except ValidationError as error:
+        raise click.ClickException(format_validation_error(error)) from error
+    except (LinkedInExtractionError, OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+
+    _print_normalized_job(normalized_job)
+
+
 def _resolve_generation_plan(
     job_input: LinkedInJobInput | NormalizedJob,
 ) -> tuple[str, str, str, str, list[str]]:
@@ -83,6 +109,42 @@ def _resolve_generation_plan(
         "CV_{company}_{role}",
         ["md", "docx", "pdf"],
     )
+
+
+def _load_extracted_job(input_path: Path, html_path: Path | None) -> NormalizedJob:
+    if input_path.suffix.lower() == ".md":
+        if html_path is not None:
+            raise click.ClickException("--html cannot be used with markdown manual fallback input")
+        loaded = load_job_input(input_path)
+        assert isinstance(loaded, NormalizedJob)
+        return loaded
+
+    job_input = load_linkedin_job_input(input_path)
+    return extract_linkedin_job(job_input, html_path=html_path)
+
+
+def _print_normalized_job(job: NormalizedJob) -> None:
+    preview = _jd_preview(job.description)
+
+    click.echo(f"source={job.source}")
+    click.echo(f"url={job.url or ''}")
+    click.echo(f"company={job.company}")
+    click.echo(f"role={job.title}")
+    click.echo(f"location={job.location}")
+    click.echo(f"work_arrangement={job.work_arrangement}")
+    click.echo(f"employment_type={job.employment_type}")
+    click.echo(f"seniority={job.seniority}")
+    click.echo(f"salary={job.salary}")
+    click.echo(f"collected_date={job.collected_date}")
+    click.echo(f"jd_length={len(job.description)}")
+    click.echo(f"jd_preview={preview}")
+
+
+def _jd_preview(description: str, limit: int = 120) -> str:
+    collapsed = " ".join(description.split())
+    if len(collapsed) <= limit:
+        return collapsed
+    return collapsed[: limit - 3].rstrip() + "..."
 
 
 def main() -> None:

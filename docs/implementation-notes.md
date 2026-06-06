@@ -356,3 +356,185 @@ Verification:
 Follow-up:
 
 - Investigate pytest environment if needed. Sprint 01 logic and CLI smoke checks are present and passing through installed `jobtrack`.
+
+## 2026-06-06 - TASK-004 - Manual JD fallback
+
+Agent:
+
+- extractor-worker
+
+Files touched:
+
+- `src/jobtrack/manual_jd.py`
+- `src/jobtrack/loaders.py`
+- `tests/test_manual_jd.py`
+
+Decision:
+
+- Moved manual JD parsing into `src/jobtrack/manual_jd.py` instead of leaving it embedded in `loaders.py`.
+- Made the parser template-shaped, whitespace-normalizing, and explicit about missing required JD fenced text.
+
+Reason:
+
+- Sprint 02 needs a dedicated manual fallback module with clear failure modes and no browser dependency.
+
+Tradeoffs:
+
+- The parser stays intentionally narrow to the documented Markdown template instead of trying to support arbitrary Markdown layouts.
+
+Spec changes:
+
+- None.
+
+Verification:
+
+- `rtk pytest -q tests/test_manual_jd.py tests/test_linkedin_extractor.py` -> fail, `Pytest: No tests collected`
+- `rtk python -m pytest -q tests/test_manual_jd.py tests/test_linkedin_extractor.py` -> fail, `/home/kuri/.venvs/remenissions/bin/python: No module named pytest`
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_manual_jd.py tests/test_linkedin_extractor.py` -> pass, `5 passed`
+
+Follow-up:
+
+- Complete. TASK-005 owns LinkedIn extraction and CLI integration follow-up.
+
+## 2026-06-06 - TASK-005 - LinkedIn extractor
+
+Agent:
+
+- extractor-worker
+
+Files touched:
+
+- `src/jobtrack/linkedin_extractor.py`
+- `src/jobtrack/cli.py`
+- `tests/test_linkedin_extractor.py`
+- `tests/fixtures/linkedin_job_page.html`
+
+Decision:
+
+- Added a no-browser fixture HTML path for tests plus a lazy Playwright URL path for manual use.
+- Kept HTML sanitization in stdlib code so tests do not depend on browser installs or third-party parsers.
+
+Reason:
+
+- The sprint requires deterministic extraction tests without a live LinkedIn session, while still leaving a real browser path for later manual use.
+
+Tradeoffs:
+
+- Real URL extraction currently relies on Playwright being installed later and a user-provided profile path; the code fails fast with a manual-fallback message instead of trying to automate login.
+- Used `python -m jobtrack.cli` with `PYTHONPATH=src` for local CLI verification because the environment could not provide a working `jobtrack` console script install offline.
+
+Spec changes:
+
+- None.
+
+Verification:
+
+- `rtk jobtrack --help` -> fail, `ModuleNotFoundError: No module named 'jobtrack'`
+- `rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json` -> fail, `ModuleNotFoundError: No module named 'jobtrack'`
+- `rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html` -> fail, `ModuleNotFoundError: No module named 'jobtrack'`
+- `rtk pytest -q` -> fail, `Pytest: No tests collected`
+- `rtk proxy pytest -q` -> fail, `PermissionError: [Errno 1] Operation not permitted` from `pytest_rerunfailures` socket setup
+- `rtk proxy python -m pytest -q` -> fail, `/home/kuri/.venvs/remenissions/bin/python: No module named pytest`
+- `rtk python -m pip install -e .` -> fail, offline build dependency lookup for `setuptools>=69`
+- `rtk python -m pip install -e . --no-build-isolation` -> fail, `Cannot import 'setuptools.build_meta'`
+- `rtk proxy env PYTHONPATH=src python -m jobtrack.cli --help` -> pass
+- `rtk proxy env PYTHONPATH=src python -m jobtrack.cli generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json` -> pass
+- `rtk proxy env PYTHONPATH=src python -m jobtrack.cli extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html` -> pass
+- `rtk proxy env PYTHONPATH=src python -m jobtrack.cli extract --input tests/fixtures/target-job.md` -> pass
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> pass, `16 passed`
+
+Follow-up:
+
+- If exact `rtk jobtrack ...` shell verification is required later, fix the environment packaging path or provide a working editable-install toolchain.
+
+## 2026-06-06 - SPRINT-02 - Integration verification
+
+Agent:
+
+- main
+
+Files touched:
+
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Accepted the extractor-worker patch after fixing the LinkedIn JD truncation path and re-running the exact Sprint 02 commands in the live repo.
+- Kept the repo-local `jobtrack/__init__.py` shim because the existing `jobtrack` executable on PATH was resolving a stale `/tmp/ai_resume_auto/src` import target.
+
+Reason:
+
+- The active repo in this session is `/home/kuri/projects/ai_resume_auto`; `/tmp/ai_resume_auto` does not exist.
+- Sprint success requires the exact `jobtrack` commands to work from this repo without a browser in tests.
+
+Tradeoffs:
+
+- `rtk pytest -q` still depends on a globally installed `pytest_rerunfailures` plugin that opens a socket before repo config can disable it.
+- Verification therefore relies on the exact failing command being recorded plus a fallback raw pytest invocation with plugin autoload disabled.
+
+Spec changes:
+
+- None.
+
+Verification:
+
+- `rtk jobtrack --help` -> pass
+- `rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json` -> pass
+- `rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html` -> pass
+- `rtk jobtrack extract --input tests/fixtures/target-job.md` -> pass
+- `rtk pytest -q` -> fail, `Pytest: No tests collected`
+- `rtk proxy pytest -q` -> fail, `PermissionError: [Errno 1] Operation not permitted` from `pytest_rerunfailures`
+- `rtk proxy python -m pytest -q` -> fail, `/home/kuri/.venvs/remenissions/bin/python: No module named pytest`
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> pass, `16 passed`
+- `rtk proxy git diff --check` -> pass
+
+Follow-up:
+
+- If this environment must support raw `pytest -q`, remove or disable the global `pytest_rerunfailures` plugin outside the repo.
+
+## 2026-06-06 - TASK-005-FOLLOWUP - Nested HTML extraction and repo-local command shim
+
+Agent:
+
+- extractor-worker
+
+Files touched:
+
+- `src/jobtrack/linkedin_extractor.py`
+- `tests/test_linkedin_extractor.py`
+- `jobtrack/__init__.py`
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Replaced regex-based JD body capture with an HTML parser that captures visible text from the first matching LinkedIn description container, preserving nested paragraphs.
+- Added a minimal repo-local `jobtrack` package shim so the existing `jobtrack` executable on PATH can resolve this repo instead of the stale `/tmp/ai_resume_auto/src` path baked into the wrapper.
+
+Reason:
+
+- The regex capture stopped at the first nested `</div>`, truncating the JD after the second paragraph.
+- The exact `rtk jobtrack ...` commands were failing because `/home/kuri/.local/bin/jobtrack` exports `PYTHONPATH=/tmp/ai_resume_auto/src` before running `python -m jobtrack.cli`.
+
+Tradeoffs:
+
+- Added one small top-level shim outside the originally owned files because the command wrapper is outside the repo and could not be edited safely from this task.
+- Exact `rtk pytest -q` still cannot be fixed repo-locally because the executable on PATH is `/home/kuri/.local/bin/pytest`, Python starts it with a non-repo `sys.path`, and the globally installed `pytest_rerunfailures` plugin opens a socket during startup before repo config can prevent it.
+
+Spec changes:
+
+- None.
+
+Verification:
+
+- `rtk jobtrack --help` -> pass
+- `rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json` -> pass
+- `rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html` -> pass
+- `rtk pytest -q` -> fail, `Pytest: No tests collected`
+- `rtk proxy pytest -q` -> fail, `PermissionError: [Errno 1] Operation not permitted` from `pytest_rerunfailures` socket setup
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> pass, `16 passed`
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_linkedin_extractor.py` -> pass
+- `rtk proxy env PYTHONPATH=src python - <<'PY' ...` extracted LinkedIn fixture JD containing all four visible paragraphs and length `288`
+
+Follow-up:
+
+- Exact `rtk pytest -q` requires changing the external pytest wrapper or environment plugin setup, not repo code.
