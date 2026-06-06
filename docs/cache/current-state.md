@@ -7,7 +7,7 @@
 - Sprint 03: complete
 - Sprint 04: partially backfilled inside Sprint 05 compose flow
 - Sprint 05: complete
-- Sprint 06: in progress
+- Sprint 06: complete
 
 ## Current Implementation
 
@@ -26,27 +26,33 @@ Current output flow:
 - DOCX/PDF export runs only when requested and Pandoc is available.
 - If Pandoc is missing, Markdown still succeeds and DOCX/PDF are reported as skipped.
 
-## Verification Notes
+## Final Commands
 
-Known-good project test command:
+Primary fixture workflow:
+
+```bash
+rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json
+rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html
+rtk jobtrack extract --input tests/fixtures/target-job.md
+rtk jobtrack analyze --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json --write
+rtk jobtrack compose --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json --output-dir outputs --formats md,docx,pdf
+```
+
+Known-good test command:
 
 ```bash
 rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 ```
 
-Sprint 05 fixture command:
-
-```bash
-rtk jobtrack compose --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json --formats md,docx,pdf
-```
-
-Observed environment limits during this chat:
+## Observed Environment Limits In This Chat
 
 - `rtk` was not available on PATH in the active Codex shell.
 - Base `python` lacked installed project dependencies such as `pydantic`.
 - `pytest` was not available on PATH.
 - `pandoc` was not installed.
 
-## Next Step
+## Remaining Limitations
 
-- Finish Sprint 06 documentation and reference audit.
+- LinkedIn extraction still depends on local authenticated browser state and LinkedIn page stability.
+- The repo currently backfills the planned Sprint 04 compose behavior inside `cli.py` instead of separate generation modules.
+- Full end-to-end runtime verification still needs a shell with the intended repo dependencies available.

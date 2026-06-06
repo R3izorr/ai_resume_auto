@@ -745,3 +745,52 @@ Verification:
 Follow-up:
 
 - Finish Sprint 06 docs, then run the final deep review prompt in a separate chat as requested by the user.
+
+
+## 2026-06-06 - TASK-012 - Reference audit and usage docs
+
+Agent:
+
+- main
+
+Files touched:
+
+- `docs/reference-audit.md`
+- `docs/usage.md`
+- `README.md`
+- `docs/cache/current-state.md`
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Added operator-facing usage docs around the supported file-first flow and separated reference/license notes into a dedicated audit document.
+- Recorded the current repo reality that Sprint 05 backfilled missing compose behavior inside `cli.py` instead of the originally planned Sprint 04 production modules.
+- Kept final command examples on the requested `rtk` path while also documenting `PYTHONPATH=src python -m jobtrack.cli` as a shell-level fallback.
+
+Reason:
+
+- Sprint 06 required explicit usage, limitations, license posture, privacy notes, and LinkedIn failure-path documentation.
+- The repo needed a clear statement that concept borrowing happened but direct source copy from AIHawk/resume-ai is not present in the current implementation.
+
+Tradeoffs:
+
+- The docs now describe the intended project runtime even though the active Codex shell in this chat did not expose that runtime.
+- README remains concise; the deeper operating details live in `docs/usage.md` and `docs/reference-audit.md`.
+
+Spec changes:
+
+- None to product behavior.
+
+Verification:
+
+- `python3 -m py_compile src/jobtrack/cli.py src/jobtrack/exporters.py tests/test_exporters.py tests/test_e2e_generate.py` -> pass.
+- `git diff --check` -> pass before Sprint 05 commit and again after Sprint 06 docs updates.
+- `git commit -m "feat: add cv export and e2e harness"` in parallel with `git add` -> fail, no staged changes yet.
+- `git add src tests docs` -> pass.
+- `git commit -m "feat: add cv export and e2e harness"` -> pass.
+- `rg -n "AIHawk|resume-ai|AGPL|LinkedIn|CV_|candidate facts|Pandoc|manual JD" README.md docs` -> pass.
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> not runnable in the active shell because `rtk` and `pytest` were unavailable.
+
+Follow-up:
+
+- Run the separate final deep review prompt next.
