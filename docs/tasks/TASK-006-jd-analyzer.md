@@ -35,7 +35,7 @@ Turn raw JD text into structured requirements and keywords.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_jd_analyzer.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_jd_analyzer.py
 ```
 
 ## Done When
@@ -46,4 +46,3 @@ rtk pytest -q tests/test_jd_analyzer.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

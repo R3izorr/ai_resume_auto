@@ -26,5 +26,4 @@ Create the minimum CLI and file contracts for URL-in/CV-out.
 - `jobtrack generate --input ... --candidate ...` parses inputs.
 - invalid input gives clear validation errors.
 - output basename becomes `CV_<company>_<role>` after job metadata exists.
-- tests run with `rtk pytest -q`.
-
+- tests run with `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q`.

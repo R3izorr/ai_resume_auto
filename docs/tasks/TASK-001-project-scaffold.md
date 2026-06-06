@@ -40,7 +40,7 @@ Create the Python package/test scaffold for the file-first CLI.
 ## Verification
 
 ```bash
-rtk pytest -q
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 rtk jobtrack --help
 ```
 
@@ -53,4 +53,3 @@ rtk jobtrack --help
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

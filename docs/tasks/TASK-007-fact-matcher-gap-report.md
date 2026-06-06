@@ -37,7 +37,7 @@ Map JD criteria to candidate facts and list missing requirements.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_fact_matcher.py tests/test_gap_report.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_fact_matcher.py tests/test_gap_report.py
 ```
 
 ## Done When
@@ -48,4 +48,3 @@ rtk pytest -q tests/test_fact_matcher.py tests/test_gap_report.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

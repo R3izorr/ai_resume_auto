@@ -37,7 +37,7 @@ Verify the full file-first flow with fixtures.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_e2e_generate.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_e2e_generate.py
 ```
 
 ## Done When
@@ -49,4 +49,3 @@ rtk pytest -q tests/test_e2e_generate.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

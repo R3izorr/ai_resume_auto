@@ -37,7 +37,7 @@ Extract one LinkedIn job page using Playwright and a user-controlled logged-in b
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_linkedin_extractor.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_linkedin_extractor.py
 ```
 
 Manual browser verification when implemented:
@@ -55,4 +55,3 @@ rtk jobtrack extract --input inputs/linkedin-job.json
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

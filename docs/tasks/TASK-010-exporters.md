@@ -36,7 +36,7 @@ Export Markdown CV to DOCX and PDF using Pandoc when available.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_exporters.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_exporters.py
 rtk pandoc --version
 ```
 
@@ -49,4 +49,3 @@ rtk pandoc --version
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

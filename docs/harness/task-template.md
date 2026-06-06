@@ -35,7 +35,7 @@ Owner role:
 ## Verification
 
 ```bash
-rtk pytest -q
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 ```
 
 ## Done When

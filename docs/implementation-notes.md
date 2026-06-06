@@ -630,3 +630,62 @@ Verification:
 Follow-up:
 
 - Raw `rtk pytest -q` still fails because of the external/global pytest path and plugin environment, not repo-local tests.
+
+## 2026-06-06 - CHORE-001 - Resolve dirty loader shim and pytest command guidance
+
+Agent:
+
+- main
+
+Files touched:
+
+- `src/jobtrack/loaders.py`
+- `jobtrack/__init__.py`
+- `docs/harness/verification.md`
+- `docs/harness/task-template.md`
+- `docs/sprints/sprint-01-file-schemas-cli.md`
+- `docs/tasks/TASK-001-project-scaffold.md`
+- `docs/tasks/TASK-002-schemas-loaders.md`
+- `docs/tasks/TASK-003-file-naming-cli.md`
+- `docs/tasks/TASK-004-manual-jd-fallback.md`
+- `docs/tasks/TASK-005-linkedin-extractor.md`
+- `docs/tasks/TASK-006-jd-analyzer.md`
+- `docs/tasks/TASK-007-fact-matcher-gap-report.md`
+- `docs/tasks/TASK-008-bullet-generator.md`
+- `docs/tasks/TASK-009-cv-composer-claim-check.md`
+- `docs/tasks/TASK-010-exporters.md`
+- `docs/tasks/TASK-011-e2e-harness.md`
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Keep and track the `src/jobtrack/loaders.py` cleanup that delegates Markdown parsing to `manual_jd.load_manual_jd`.
+- Keep and track the top-level `jobtrack/__init__.py` shim so the existing `jobtrack` command resolves this repo's `src/jobtrack` package instead of stale paths.
+- Replace future task verification commands that used raw `rtk pytest -q` with `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q`.
+
+Reason:
+
+- The dirty loader change removes duplicated Markdown parsing and uses the Sprint 02 parser with clearer validation.
+- The command shim was required in this environment after `/tmp/ai_resume_auto` disappeared.
+- Raw `rtk pytest -q` is not fixable inside this repo: even `pytest --version` is intercepted by the global/wrapper environment and returns `Pytest: No tests collected`.
+
+Tradeoffs:
+
+- The repo now documents the environment-safe test command rather than pretending raw `rtk pytest -q` is reliable everywhere.
+- The top-level `jobtrack` shim is environment-specific but harmless and keeps local command resolution stable.
+
+Spec changes:
+
+- Verification docs now standardize on the known-good pytest command with plugin autoload disabled.
+
+Verification:
+
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> pass, `22 passed`.
+- `rtk jobtrack --help` -> pass.
+- `rtk jobtrack analyze --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json` -> pass.
+- `rtk proxy git diff --check` -> pass.
+- `rtk pytest -q` -> known external failure, do not use as blocking command.
+
+Follow-up:
+
+- Commit this cleanup before Sprint 04 so the Sprint 04 agent starts from a clean tree.

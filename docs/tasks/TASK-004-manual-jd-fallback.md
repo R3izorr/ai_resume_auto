@@ -36,7 +36,7 @@ Parse a manually pasted JD Markdown file when LinkedIn extraction fails.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_manual_jd.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_manual_jd.py
 ```
 
 ## Done When
@@ -47,4 +47,3 @@ rtk pytest -q tests/test_manual_jd.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

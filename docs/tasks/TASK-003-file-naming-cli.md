@@ -36,7 +36,7 @@ Wire CLI input parsing to stable output filenames.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_file_naming.py tests/test_cli_generate.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_file_naming.py tests/test_cli_generate.py
 ```
 
 ## Done When
@@ -48,4 +48,3 @@ rtk pytest -q tests/test_file_naming.py tests/test_cli_generate.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-

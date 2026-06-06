@@ -38,7 +38,7 @@ Compose ATS-friendly CV Markdown and block unsupported claims.
 ## Verification
 
 ```bash
-rtk pytest -q tests/test_cv_composer.py tests/test_claim_checker.py
+rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_cv_composer.py tests/test_claim_checker.py
 ```
 
 ## Done When
@@ -50,4 +50,3 @@ rtk pytest -q tests/test_cv_composer.py tests/test_claim_checker.py
 ## Implementation Notes
 
 Append entry to `docs/implementation-notes.md`.
-
