@@ -2,20 +2,24 @@
 
 ## Minimum Commands
 
-Run after Python project scaffold exists:
+Repo-safe test command:
 
 ```bash
 rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 ```
 
-Run when CLI exists:
+CLI checks:
 
 ```bash
 rtk jobtrack --help
-rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json --no-browser
+rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json
+rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html
+rtk jobtrack extract --input tests/fixtures/target-job.md
+rtk jobtrack analyze --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json --write
+rtk jobtrack compose --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json --formats md,docx,pdf
 ```
 
-Run when export exists:
+Pandoc check:
 
 ```bash
 rtk pandoc --version
@@ -23,22 +27,31 @@ rtk pandoc --version
 
 ## Expected Fixture Outputs
 
-Fixture run should create:
+Fixture compose run should create:
 
 ```text
-outputs/CV_Acme_Data_Engineer.md
-outputs/Acme_Data_Engineer_jd_analysis.json
-outputs/Acme_Data_Engineer_gap_report.md
+outputs/CV_Acme_FinTech_Senior_Data_Analyst.md
+outputs/Acme_FinTech_Senior_Data_Analyst_jd_analysis.json
+outputs/Acme_FinTech_Senior_Data_Analyst_gap_report.md
 ```
 
-DOCX/PDF can be skipped in tests if Pandoc is unavailable, but the skip must be explicit.
+If Pandoc is available and DOCX/PDF are requested, it should also create:
+
+```text
+outputs/CV_Acme_FinTech_Senior_Data_Analyst.docx
+outputs/CV_Acme_FinTech_Senior_Data_Analyst.pdf
+```
+
+DOCX/PDF can be skipped when Pandoc is unavailable, but the skip must be explicit in CLI output and exporter results.
 
 ## Environment Note
 
-In the current workspace, raw `rtk pytest -q` is known to fail before normal repo test collection because the global pytest wrapper/plugin environment is outside this repo's control.
+In this workspace, the raw `rtk pytest -q` path is still not reliable because the global pytest wrapper/plugin environment is outside this repo's control.
 
 Use the repo-safe command instead:
 
 ```bash
 rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q
 ```
+
+During Sprint 05 completion work, the local shell environment available to Codex did not expose `rtk`, `pytest`, or project Python dependencies on PATH, so final verification in-chat was limited to syntax checks and git diff validation rather than full test execution.

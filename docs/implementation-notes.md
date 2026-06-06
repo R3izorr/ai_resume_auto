@@ -689,3 +689,59 @@ Verification:
 Follow-up:
 
 - Commit this cleanup before Sprint 04 so the Sprint 04 agent starts from a clean tree.
+
+
+## 2026-06-06 - TASK-010/TASK-011 - Exporters and E2E compose harness
+
+Agent:
+
+- main
+- subagent `Herschel` for initial bounded Sprint 05 scan and exporter stub
+
+Files touched:
+
+- `src/jobtrack/exporters.py`
+- `src/jobtrack/cli.py`
+- `tests/test_exporters.py`
+- `tests/test_e2e_generate.py`
+- `docs/harness/verification.md`
+- `docs/cache/current-state.md`
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Added a new `compose` CLI command that backfills the missing Sprint 04 generation path with deterministic, fact-backed Markdown composition inside `cli.py`.
+- Limited Markdown skills output to evidence carried by matched summary, experience, and project fact IDs instead of the looser top-level skill inventory.
+- Implemented Pandoc export through a dedicated `exporters.py` module using safe argv `subprocess.run([...])` calls and explicit skipped states when Pandoc is missing.
+
+Reason:
+
+- Sprint 05 required end-to-end CV generation and export, but this repo did not contain the planned bullet generator, claim checker, or CV composer modules.
+- Keeping the missing generation logic local to `cli.py` avoided widening the write scope while still delivering the requested file-first flow.
+- Restricting rendered skills to fact-backed evidence prevents unsupported JD-aligned skills such as `Airflow` from leaking into the final CV.
+
+Tradeoffs:
+
+- `compose` currently uses deterministic selection and rendering rather than the planned separate Sprint 04 generation modules.
+- Education and certification sections remain direct candidate-fact renderings because the current schema does not provide fact IDs for those records.
+- Full pytest and CLI execution could not be completed in-chat because the active shell did not expose the expected project runtime.
+
+Spec changes:
+
+- Created `docs/cache/current-state.md` because the cache file referenced by the sprint prompt did not exist in this repo.
+- Backfilled the missing Sprint 04 compose behavior inside Sprint 05 instead of adding the planned separate production modules.
+
+Verification:
+
+- `git status --short` -> pass, clean before edits.
+- `git diff --check` -> pass, clean before edits.
+- `python3 -m py_compile src/jobtrack/cli.py src/jobtrack/exporters.py tests/test_exporters.py tests/test_e2e_generate.py` -> pass.
+- `PYTHONPATH=src python -m jobtrack.cli --help` -> fail, `ModuleNotFoundError: No module named 'pydantic'` in the active shell.
+- `PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> fail, `pytest` not available on PATH in the active shell.
+- `pandoc --version` -> fail, `pandoc` not installed in the active shell.
+- `rtk ...` verification commands -> fail in the active shell because `rtk` was not on PATH.
+- `apply_patch` file edits -> fail in this environment, `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`.
+
+Follow-up:
+
+- Finish Sprint 06 docs, then run the final deep review prompt in a separate chat as requested by the user.
