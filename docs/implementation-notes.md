@@ -538,3 +538,95 @@ Verification:
 Follow-up:
 
 - Exact `rtk pytest -q` requires changing the external pytest wrapper or environment plugin setup, not repo code.
+
+## 2026-06-06 - TASK-006 - JD analyzer
+
+Agent:
+
+- llm-worker
+
+Files touched:
+
+- `src/jobtrack/jd_analyzer.py`
+- `src/jobtrack/schemas.py`
+- `src/jobtrack/cli.py`
+- `tests/test_jd_analyzer.py`
+
+Decision:
+
+- Added a deterministic JD analyzer that converts `NormalizedJob.description` into `JDAnalysis` using section-heading heuristics, sentence classification, keyword scanning, and existing normalized job metadata.
+- Kept the analyzer offline and non-LLM for Sprint 03.
+
+Reason:
+
+- Sprint 03 requires schema-valid JD analysis with no browser, network, or model dependency.
+
+Tradeoffs:
+
+- Skill extraction is intentionally heuristic and conservative; it prefers explicit tool/skill mentions over broader inference.
+- `location`, `salary`, `seniority`, and `work_arrangement` prefer already-normalized job metadata when present.
+
+Spec changes:
+
+- Extended schemas for downstream traceable matching output: `RequirementMatch`, `RankedFact`, `FactMatchResult`, and `GapItem.category`.
+
+Verification:
+
+- `rtk jobtrack analyze --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json` -> pass
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_jd_analyzer.py` -> covered by full suite pass below
+
+Follow-up:
+
+- TASK-007 consumes this analysis output for fact matching and gap reporting.
+
+## 2026-06-06 - TASK-007 - Fact matcher and gap report
+
+Agent:
+
+- llm-worker
+
+Files touched:
+
+- `src/jobtrack/fact_matcher.py`
+- `src/jobtrack/gap_report.py`
+- `src/jobtrack/cli.py`
+- `tests/test_fact_matcher.py`
+- `tests/test_gap_report.py`
+- `docs/implementation-notes.md`
+
+Decision:
+
+- Matched JD requirements only against candidate records that already carry fact IDs: `summary_facts`, `experience[*].facts`, and `projects[*].facts`.
+- Added ranked evidence output plus markdown gap report generation.
+- Added a small source-type ranking bias so concrete experience facts rank above summary facts when overlap is close.
+
+Reason:
+
+- Sprint 03 requires fact-ID-backed evidence only, with missing requirements turned into gaps rather than invented claims.
+- The fixture expected the strongest concrete evidence fact to rank first.
+
+Tradeoffs:
+
+- Ranked fact ordering uses a source-type bias (`experience` > `project` > `summary`) in addition to raw overlap score. This means displayed `score` is not the only thing affecting final order.
+- Candidate top-level skills, education, and certifications are not treated as matched evidence because they do not provide fact IDs in the current schema.
+
+Spec changes:
+
+- None beyond the schema extensions recorded in TASK-006.
+
+Verification:
+
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_fact_matcher.py` -> fail, `tests/test_fact_matcher.py::test_fact_matcher_returns_fact_ids_and_ranked_evidence` ranked `summary-1` above `exp-1-fact-1`
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q tests/test_fact_matcher.py` -> pass, `2 passed in 0.14s`
+- `rtk jobtrack --help` -> pass
+- `rtk jobtrack generate --input tests/fixtures/linkedin-job.json --candidate tests/fixtures/candidate-facts.json` -> pass
+- `rtk jobtrack extract --input tests/fixtures/linkedin-job.json --html tests/fixtures/linkedin_job_page.html` -> pass
+- `rtk jobtrack extract --input tests/fixtures/target-job.md` -> pass
+- `rtk pytest -q` -> fail, `Pytest: No tests collected`
+- `rtk proxy env PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -q` -> pass, `22 passed in 0.18s`
+- `rtk proxy git diff --check` -> pass
+- `rtk jobtrack analyze --job tests/fixtures/target-job.md --candidate tests/fixtures/candidate-facts.json` -> pass
+
+Follow-up:
+
+- Raw `rtk pytest -q` still fails because of the external/global pytest path and plugin environment, not repo-local tests.

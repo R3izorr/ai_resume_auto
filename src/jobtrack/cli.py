@@ -6,6 +6,9 @@ import click
 from pydantic import ValidationError
 
 from jobtrack.file_naming import planned_output_paths
+from jobtrack.fact_matcher import match_candidate_facts
+from jobtrack.gap_report import build_gap_report, render_gap_report_markdown
+from jobtrack.jd_analyzer import analyze_job_description
 from jobtrack.linkedin_extractor import LinkedInExtractionError, extract_linkedin_job
 from jobtrack.loaders import (
     format_validation_error,
@@ -83,6 +86,71 @@ def extract(input_path: Path, html_path: Path | None) -> None:
         raise click.ClickException(str(error)) from error
 
     _print_normalized_job(normalized_job)
+
+
+@cli.command()
+@click.option(
+    "--job",
+    "job_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+@click.option(
+    "--candidate",
+    "candidate_path",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+@click.option(
+    "--html",
+    "html_path",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+)
+@click.option("--write/--no-write", default=False, show_default=True)
+@click.option(
+    "--output-dir",
+    "output_dir",
+    type=click.Path(file_okay=False, dir_okay=True, path_type=Path),
+)
+def analyze(
+    job_path: Path,
+    candidate_path: Path,
+    html_path: Path | None,
+    write: bool,
+    output_dir: Path | None,
+) -> None:
+    """Analyze a normalized JD and map it to candidate fact IDs."""
+    try:
+        candidate = load_candidate_facts(candidate_path)
+        normalized_job = _load_extracted_job(job_path, html_path)
+        analysis = analyze_job_description(normalized_job)
+        match_result = match_candidate_facts(analysis, candidate)
+        gap_report = build_gap_report(analysis, match_result)
+    except ValidationError as error:
+        raise click.ClickException(format_validation_error(error)) from error
+    except (LinkedInExtractionError, OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+
+    click.echo("analysis=")
+    click.echo(analysis.model_dump_json(indent=2))
+    click.echo("fact_match=")
+    click.echo(match_result.model_dump_json(indent=2))
+    click.echo("gap_report=")
+    click.echo(render_gap_report_markdown(gap_report).rstrip())
+
+    if write:
+        plans = planned_output_paths(
+            output_dir=output_dir or "outputs",
+            company=analysis.company,
+            role=analysis.title,
+        )
+        analysis_path = plans["jd_analysis"]
+        gap_report_path = plans["gap_report"]
+        analysis_path.parent.mkdir(parents=True, exist_ok=True)
+        analysis_path.write_text(analysis.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        gap_report_path.write_text(render_gap_report_markdown(gap_report), encoding="utf-8")
+        click.echo(f"wrote_analysis={analysis_path}")
+        click.echo(f"wrote_gap_report={gap_report_path}")
 
 
 def _resolve_generation_plan(

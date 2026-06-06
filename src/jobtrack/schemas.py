@@ -190,8 +190,31 @@ class JDAnalysis(StrictModel):
     matched_fact_ids: list[str] = Field(default_factory=list)
 
 
+class RequirementMatch(StrictModel):
+    requirement: str
+    category: Literal["responsibility", "required_skill", "preferred_skill", "keyword"]
+    matched_fact_ids: list[str] = Field(default_factory=list)
+    score: int = 0
+
+
+class RankedFact(StrictModel):
+    fact_id: str
+    score: int = 0
+    matched_requirements: list[str] = Field(default_factory=list)
+    text: str = ""
+
+
+class FactMatchResult(StrictModel):
+    title: str
+    company: str
+    matched_fact_ids: list[str] = Field(default_factory=list)
+    requirement_matches: list[RequirementMatch] = Field(default_factory=list)
+    ranked_facts: list[RankedFact] = Field(default_factory=list)
+
+
 class GapItem(StrictModel):
     requirement: str
+    category: str = ""
     status: Literal["matched", "gap"]
     matched_fact_ids: list[str] = Field(default_factory=list)
     notes: str = ""
